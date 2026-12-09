@@ -71,7 +71,7 @@
     <figcaption data-ko="실제 로봇이 찾은 사진입니다. 초록 상자는 물체의 3D 박스를 카메라 영상에 투영한 것입니다.">Found photos from the real robot. The green box is the object's 3D box projected into the camera image.</figcaption>
   </figure>
   <div class="stats">
-    <div class="stat"><span class="metric" data-ko="찾기 전 방문 수 · 평균">Visits to find · mean</span><span class="value">3.0 <small>vs 5.1</small></span><span class="label" data-ko="Trained vs Untrained Planner">trained vs untrained planner</span></div>
+    <div class="stat"><span class="metric" data-ko="찾기 전 방문 수 · 중앙값">Visits to find · median</span><span class="value">2 <small>vs 4.5</small></span><span class="label" data-ko="Trained vs Untrained Planner">trained vs untrained planner</span></div>
     <div class="stat"><span class="metric" data-ko="찾는 데 걸린 시간 · 중앙값">Time to find · median</span><span class="value">94 s <small>vs 223 s</small></span><span class="label" data-ko="Trained vs Untrained Planner">trained vs untrained planner</span></div>
     <div class="stat"><span class="metric" data-ko="300초 안에 찾음 · 20곳 중">Found within 300 s · of 20</span><span class="value">19 <small>vs 11</small></span><span class="label" data-ko="Trained vs Untrained Planner">trained vs untrained planner</span></div>
     <div class="stat"><span class="metric" data-ko="결정 1회 시간 · 중앙값">Decision time · median</span><span class="value">0.65 s <small>vs 2.61 s</small></span><span class="label" data-ko="우리 4B Planner vs GPT-4.1">our 4B planner vs GPT-4.1</span></div>
@@ -83,9 +83,8 @@
   <h2 data-ko="동작 방식">How it works</h2>
   <p data-ko="집의 지도는 한 번만 만듭니다. 한 번의 주행이 3D 물체 지도가 되고, 그 지도가 Scene Graph가 됩니다. 이후의 모든 요청은 동일한 루프로 처리됩니다.">The home is mapped once: one drive becomes a 3D object map, and the map becomes a scene graph. After that, every request runs the same loop.</p>
   <figure class="figure-card scroll">
-    <img src="assets/online_system.png" alt="Online navigation system: a known target goes to its goal pose; an unknown target goes through scene graph retrieval and the two-stage LLM planner; A* and MPPI drive the robot; perception, target matching and state update return the next state to the planner. Below, planner training from HM3D-Sem." data-ko-alt="온라인 탐색 시스템: 지도에 있는 목표는 Goal Pose로 바로 가고, 없는 목표는 Scene Graph 조회와 두 단계 LLM Planner를 거칩니다. A*와 MPPI가 로봇을 움직이고, Perception, Target Matching, State Update가 다음 상태를 Planner에 돌려줍니다. 아래는 HM3D-Sem으로 하는 Planner 학습입니다." width="1620" height="808" loading="lazy">
-    <figcaption data-ko="시스템 개요. 요청의 목표가 Scene Graph에 있으면 로봇은 그 장소로 바로 가고, 없으면 LLM Planner가 방을 고른 뒤 탐색 장소를 고릅니다. A*와 MPPI로 이동한 뒤 제자리에서 둘러보며 Perception이 목표를 확인하고, 찾지 못하면 방문 기록과 상태를 갱신해 다시 선택합니다. 아래는 HM3D-Sem에서 GPT-4.1 Teacher의 선택으로 하는 Planner 학습(LoRA-SFT)이며, 로봇에서는 Workspace 단계에 GRPO 어댑터를 씁니다(Small planner 참고).">System overview. If the requested target is in the scene graph, the robot goes straight to its place; otherwise the LLM planner picks a room, then a search location. The robot drives there with A* and MPPI, looks around, and perception checks for the target; if it is not found, the visited set and state are updated and the planner chooses again. Below: planner training (LoRA-SFT) on the GPT-4.1 teacher's choices in HM3D-Sem homes; on the robot, the Workspace step uses the GRPO adapter (see Small planner).</figcaption>
-    <p class="note notation"><i>T</i>: target list · <i>C<sub>k</sub></i>: retrieved context · <i>l<sub>k</sub></i>: selected location · <i>g<sub>k</sub></i>: goal pose · <i>p<sub>k</sub></i>: A* path · <i>u<sub>k</sub></i>: control command · <i>x<sub>k</sub></i>: robot pose · <i>O<sub>k</sub></i> = {<i>o<sub>i</sub></i>}: observed objects, <i>o<sub>i</sub></i> = {<i>ℓ<sub>i</sub></i>, <i>f<sub>i</sub></i>} (label, CLIP feature) · <i>y<sub>k</sub></i>: target found flag · <i>s<sub>k+1</sub></i>: next state · <i>V<sub>k+1</sub></i>: updated visited set</p>
+    <img src="assets/paper_overview.png" alt="System overview: offline, a mapping drive builds the room, workspace and object scene graph and the planner is trained on GPT-4.1 teacher labels with path cost; online, for a target not in the map the small LLM planner picks a room and then a search location, the robot drives there with A* and MPPI, observes six views, and either finds the target or updates visits and coverage and chooses again." data-ko-alt="시스템 개요: 오프라인에서는 지도 작성 주행으로 방·Workspace·물체 Scene Graph를 만들고, 경로 비용을 반영한 GPT-4.1 Teacher 라벨로 Planner를 학습합니다. 온라인에서는 지도에 없는 목표에 대해 소형 LLM Planner가 방과 탐색 위치를 차례로 고르고, A*와 MPPI로 이동해 6방향을 관측한 뒤, 찾으면 종료하고 못 찾으면 방문 기록과 관측 범위를 갱신해 다시 고릅니다." width="3968" height="1653" loading="lazy">
+    <figcaption data-ko="시스템 개요. 오프라인에서 Scene Graph를 만들고 Planner를 학습합니다. 요청의 목표가 Scene Graph에 있으면 로봇은 그 장소로 바로 가고, 없으면 소형 LLM Planner가 방을 고른 뒤 탐색 위치를 고릅니다. A*와 MPPI로 이동한 뒤 6방향을 관측해 목표를 확인하고, 찾지 못하면 방문 기록과 관측 범위를 갱신해 다시 선택합니다. Planner는 HM3D-Sem에서 GPT-4.1 Teacher 라벨로 LoRA-SFT한 Qwen3-4B입니다.">System overview. Offline, the scene graph is built and the planner is trained. If the requested target is in the scene graph, the robot goes straight to its place; otherwise the small LLM planner picks a room, then a search location. The robot drives there with A* and MPPI and observes six views; if the target is not found, the visits and room coverage are updated and the planner chooses again. The planner is Qwen3-4B, trained with LoRA-SFT on GPT-4.1 teacher labels in HM3D-Sem homes.</figcaption>
   </figure>
   <figure class="hero-video flow-video">
     <video src="assets/clips/task.mp4" poster="assets/clips/task.jpg" muted loop playsinline preload="metadata" controls aria-label="One whole search for a laptop that is not in the map, seen from above" data-ko-label="지도에 없는 노트북을 찾는 탐색 한 번의 전체 과정(위에서 본 화면)"></video>
@@ -154,7 +153,7 @@
       </div>
       <div class="card">
         <h3 data-ko="소형 Planner">Small planner</h3>
-        <p data-ko="GPT-4.1이 HM3D-Sem 집들에서 선택 데이터를 만들고, Qwen3-4B가 LoRA로 이를 학습하며, Workspace 단계는 GRPO로 추가 학습합니다. 결정 1회에 걸리는 시간(중앙값)은 &lt;strong&gt;GPT-4.1 Teacher의 2.61초(API 호출)에서 0.65초&lt;/strong&gt;로 단축되었습니다.">GPT-4.1 labels choices in HM3D-Sem homes; Qwen3-4B learns them with LoRA, and the Workspace step is further tuned with GRPO. It decides in <strong>0.65 s (median), against 2.61 s for the GPT-4.1 teacher</strong> through its API.</p>
+        <p data-ko="GPT-4.1은 각 후보에 목표가 있을 의미적 가능성만 점수로 매기고, 이 점수를 (A* 이동 비용 + 방문 비용)으로 나눈 값이 가장 큰 후보를 Teacher 라벨로 씁니다. 라벨은 실제 목표 위치로 검증한 뒤, Qwen3-4B가 방·탐색 위치 단계별 LoRA-SFT로 학습합니다. 결정 1회에 걸리는 시간(중앙값)은 &lt;strong&gt;GPT-4.1 Teacher의 2.61초(API 호출)에서 0.65초&lt;/strong&gt;로 단축되었습니다.">GPT-4.1 scores only how likely each candidate is to hold the target; the candidate with the highest score per (A* travel cost + visit cost) becomes the teacher label. Labels are checked against the true target location, and Qwen3-4B learns them with LoRA-SFT, one adapter for rooms and one for search locations. It decides in <strong>0.65 s (median), against 2.61 s for the GPT-4.1 teacher</strong> through its API.</p>
       </div>
     </div>
   </div>
@@ -206,8 +205,8 @@
       <p data-ko="학습에 쓰지 않은 HM3D-Sem 건물에서 로봇과 같은 탐색 규칙을 렌더링 없이 실행했습니다(벽에 가리지 않고 3 m 안이면 관측). 에피소드는 건물 × 목표 범주 × 출발점이며, 출발점은 목표를 찾을 수 있는 칸에서 고정 seed로 뽑았고 범주는 HM3D-OVON 분할을 따릅니다. 성공은 이동 거리 + 방문당 3 m ≤ 125 m의 비용 예산 안에 관측한 경우이며, 이 예산은 ObjectNav의 500동작을 본떠 정했습니다(60번 방문 상한만 두면 모든 Planner가 94% 이상 성공).">Held-out HM3D-Sem buildings, the robot's search rules, no rendering (an object counts as seen within 3 m in line of sight). An episode is a building, a target category and a random start (fixed seed) from which the target can be found; categories follow the HM3D-OVON split. Success: seen within a cost budget of distance + 3 m per visit ≤ 125 m, modeled on ObjectNav's 500 actions (with only the 60-visit cap, every planner succeeds in ≥ 94%).</p>
     </div>
     <div class="card">
-      <h4 data-ko="시뮬레이션 평가 집합">One simulation set</h4>
-      <p data-ko="1,226 에피소드: 검증 건물 24개(835개)와 시험 건물 12개(391개). 목표까지 최단 거리가 1~30 m인 출발점만 씁니다(ObjectNav 출발 규칙, Batra et al. 2020). Planner 비교와 Scene Graph 비교 모두 이 집합을 씁니다.">1,226 episodes: 24 validation buildings (835) and 12 test buildings (391), keeping only starts 1–30 m from the target, the ObjectNav start rule (Batra et al. 2020). Both the planner and the scene graph comparisons use this set.</p>
+      <h4 data-ko="시뮬레이션 평가 집합">Simulation sets</h4>
+      <p data-ko="1,226 에피소드: 검증 건물 24개(835개)와 시험 건물 12개(391개). 목표까지 최단 거리가 1~30 m인 출발점만 씁니다(ObjectNav 출발 규칙, Batra et al. 2020). Planner 비교는 검증 835개, Scene Graph 비교는 1,226개 전체를 씁니다.">1,226 episodes: 24 validation buildings (835) and 12 test buildings (391), keeping only starts 1–30 m from the target, the ObjectNav start rule (Batra et al. 2020). The planner comparison uses the 835 validation episodes; the scene graph comparison uses all 1,226.</p>
     </div>
   </div>
 
@@ -264,17 +263,32 @@
   <div class="table-wrap">
     <table>
       <thead>
-        <tr><th rowspan="2"></th><th colspan="2" data-ko="시뮬레이션 · 1,226 에피소드">Simulation · 1,226 episodes</th><th colspan="2" data-ko="실제 로봇 · 배치 20곳">Real robot · 20 placements</th></tr>
-        <tr><th data-ko="Untrained">untrained</th><th data-ko="Trained">trained</th><th data-ko="Untrained">untrained</th><th data-ko="Trained">trained</th></tr>
+        <tr><th rowspan="2"></th><th colspan="2" data-ko="시뮬레이션 · 835 에피소드">Simulation · 835 episodes</th><th colspan="2" data-ko="실제 로봇 · 배치 20곳">Real robot · 20 placements</th></tr>
+        <tr><th data-ko="Untrained">untrained</th><th data-ko="Trained (SFT)">trained (SFT)</th><th data-ko="Untrained">untrained</th><th data-ko="Trained (SFT)">trained (SFT)</th></tr>
       </thead>
       <tbody>
-        <tr><td data-ko="성공률">Success</td><td>88.4%</td><td><strong>95.1%</strong></td><td>95%</td><td>95%</td></tr>
-        <tr><td>SPL ↑</td><td>0.423</td><td><strong>0.513</strong></td><td>0.395</td><td><strong>0.465</strong></td></tr>
-        <tr><td data-ko="방문 수 ↓ (평균)">Visits ↓ (mean)</td><td>8.23</td><td><strong>4.32</strong></td><td>5.10</td><td><strong>3.00</strong></td></tr>
+        <tr><td data-ko="성공률">Success</td><td>86.6%</td><td><strong>94.1%</strong></td><td>95%</td><td>95%</td></tr>
+        <tr><td>SPL ↑</td><td>0.411</td><td><strong>0.492</strong></td><td>0.395</td><td><strong>0.465</strong></td></tr>
+        <tr><td data-ko="방문 수 ↓ (시뮬레이션 평균 · 실제 중앙값)">Visits ↓ (sim mean · robot median)</td><td>8.65</td><td><strong>4.44</strong></td><td>4.5</td><td><strong>2</strong></td></tr>
+        <tr><td data-ko="탐색 시간 ↓ (중앙값)">Search time ↓ (median)</td><td>–</td><td>–</td><td>223 s</td><td><strong>94 s</strong></td></tr>
       </tbody>
     </table>
   </div>
-  <p data-ko="Trained Planner는 Untrained 대비 방문 수가 시뮬레이션에서 &lt;strong&gt;0.52배&lt;/strong&gt;, 실제 로봇에서 &lt;strong&gt;0.59배&lt;/strong&gt;이고, SPL은 각각 &lt;strong&gt;+0.091&lt;/strong&gt;, &lt;strong&gt;+0.070&lt;/strong&gt;입니다. 실제 로봇에서는 두 Planner 모두 20곳 중 19곳을 찾았고, 시뮬레이션에서는 예산 안 성공률도 높았습니다(95.1% 대 88.4%).">Against the untrained one, the trained planner needs <strong>0.52× the visits</strong> in simulation and <strong>0.59×</strong> on the robot, and gains <strong>+0.091</strong> and <strong>+0.070 SPL</strong>. On the robot both found 19 of 20; in simulation it also succeeds more often within the budget (95.1% vs 88.4%).</p>
+  <p data-ko="시뮬레이션에서 SFT는 Untrained 대비 성공률을 0.866에서 &lt;strong&gt;0.941&lt;/strong&gt;로 높이고, SPL은 &lt;strong&gt;+0.081&lt;/strong&gt;(건물 단위 Bootstrap 95% CI [0.048, 0.113]), 평균 방문 수는 &lt;strong&gt;−4.21회&lt;/strong&gt;(95% CI [−5.38, −3.15])입니다. 실제 로봇에서는 두 Planner 모두 20곳 중 19곳을 찾았고, SFT가 방문 수 중앙값(4.5 → 2, p = 0.027)과 탐색 시간 중앙값(223초 → 94초, p = 0.015)을 줄였습니다(대응표본 Wilcoxon). SPL 차이(p = 0.20)는 유의하지 않았습니다.">In simulation, SFT raises success from 0.866 to <strong>0.941</strong>, gains <strong>+0.081 SPL</strong> (building-level bootstrap 95% CI [0.048, 0.113]) and cuts mean visits by <strong>4.21</strong> (95% CI [−5.38, −3.15]). On the robot both planners found 19 of 20; SFT lowered median visits (4.5 → 2, p = 0.027) and median search time (223 s → 94 s, p = 0.015) in paired Wilcoxon tests. The SPL difference (p = 0.20) was not significant.</p>
+
+  <h3 data-ko="작은 Planner가 Teacher 수준에 도달합니다">The small planner reaches the teacher</h3>
+  <p data-ko="같은 Hierarchical Scene Graph에서 Planner만 바꿨습니다(시뮬레이션 835 에피소드):">Same hierarchical scene graph, different planners (835 simulated episodes):</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Planner</th><th data-ko="성공률 ↑">Success ↑</th><th>SPL ↑</th><th data-ko="방문 수 ↓">Visits ↓</th><th data-ko="결정 시간 ↓">Decision time ↓</th></tr></thead>
+      <tbody>
+        <tr><td>Qwen3-4B Base</td><td>0.866</td><td>0.411</td><td>8.65</td><td>0.39 s</td></tr>
+        <tr><td>GPT-4.1 Teacher</td><td>0.951</td><td>0.480</td><td>4.42</td><td>2.61 s</td></tr>
+        <tr class="ours"><td data-ko="Qwen3-4B SFT(우리 방식)">Qwen3-4B SFT (ours)</td><td>0.941</td><td>0.492</td><td>4.44</td><td>0.65 s</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p data-ko="SFT와 Teacher의 SPL 차이는 +0.012(95% CI [−0.018, 0.038])로 0을 포함합니다. Base·SFT는 자체 GPU, Teacher는 외부 API에서 측정했습니다.">The SFT−teacher SPL difference is +0.012 (95% CI [−0.018, 0.038]), which includes zero. Base and SFT ran on our GPU; the teacher through its API.</p>
 
   <h3 data-ko="구조 덕분에 작은 Planner로 충분합니다">The structure keeps the planner small</h3>
   <p data-ko="같은 Untrained Qwen3-4B에 집 정보를 세 가지 형태로 제공했습니다(시뮬레이션 1,226 에피소드):">The same untrained Qwen3-4B, given the home three ways (1,226 simulated episodes):</p>
@@ -288,11 +302,12 @@
       </tbody>
     </table>
   </div>
+  <p data-ko="Hierarchical은 Workspace 층이 없을 때보다 성공률·SPL이 높고, 에피소드당 프롬프트 토큰이 약 54% 적습니다. 평면 물체 목록은 질의의 17.5%가 4,096 토큰 한도를 넘어, 이 조건의 성능에는 입력 길이 제한의 영향이 포함됩니다.">The hierarchical graph beats the no-workspace version on success and SPL with about 54% fewer prompt tokens per episode. For the flat list, 17.5% of queries exceeded the 4,096-token limit, so its numbers include the effect of that limit.</p>
 </section>
 
 <section id="conclusion">
   <h2 data-ko="결론">Conclusion</h2>
-  <p data-ko="Hierarchical Scene Graph는 집을 결정마다 몇 개의 후보 장소로 줄여, 작은 4B 모델로도 탐색 계획이 가능하게 합니다. GPT-4.1을 Teacher로 증류한 Planner는 결정 1회를 0.65초에 내립니다. 실제 로봇에서 Trained Planner는 Untrained 모델과 같은 물체를 찾으면서 방문 수(3.0 대 5.1)와 시간(94초 대 223초)을 줄였고, 시뮬레이션에서도 같은 경향이 나타났습니다.">A hierarchical scene graph cuts the home down to a few candidate places per decision, so a small 4B model can plan the search. Distilled with GPT-4.1 as the teacher, the planner decides in 0.65 s. On the real robot, the trained planner found the same objects as the untrained model with fewer visits (3.0 vs 5.1) and in less time (94 s vs 223 s), and the simulation shows the same trend.</p>
+  <p data-ko="Hierarchical Scene Graph는 집을 결정마다 몇 개의 후보 장소로 줄여, 작은 4B 모델로도 탐색 계획이 가능하게 합니다. GPT-4.1을 Teacher로 증류한 Planner는 결정 1회를 0.65초에 내립니다. 비용 인식 Teacher 라벨로 LoRA-SFT한 Planner는 시뮬레이션에서 Teacher에 가까운 성능(성공률 0.941 대 0.951)을 내고, 실제 로봇에서는 Untrained 모델과 같은 물체를 찾으면서 방문 수 중앙값(2 대 4.5)과 시간(94초 대 223초)을 줄였습니다.">A hierarchical scene graph cuts the home down to a few candidate places per decision, so a small 4B model can plan the search. Distilled with GPT-4.1 as the teacher, the planner decides in 0.65 s. Trained with LoRA-SFT on cost-aware teacher labels, it comes close to the teacher in simulation (success 0.941 vs 0.951), and on the real robot it found the same objects as the untrained model with fewer visits (median 2 vs 4.5) and in less time (94 s vs 223 s).</p>
 </section>
 
 <section id="limitations">
@@ -300,6 +315,7 @@
   <ul class="facts">
     <li data-ko="실제 집은 하나, 물체는 세 종류입니다. 방문 수가 줄어드는 것을 보이기에는 충분하지만, 성공률 차이를 구분하기에는 부족합니다.">One real home and three kinds of objects: enough to show fewer visits, not to separate success rates.</li>
     <li data-ko="지도는 탐색 전에 만들어 두며, 가구는 고정되어 있다고 가정합니다.">The map is built before the search; furniture is assumed fixed.</li>
+    <li data-ko="시뮬레이션은 렌더링 없는 Symbolic Observation으로 평가했습니다. 후속 연구에서 다양한 환경과 표준 ObjectNav에서 기존 정책과 비교할 예정입니다.">The simulation uses symbolic observation without rendering. Next: more homes, and standard ObjectNav against existing policies.</li>
     <li data-ko="검출은 추가 학습 없이 쓰는 open-vocabulary 모델이라, 어두운 조명이나 아주 작은 물체는 놓칠 수 있습니다.">Detection is an untrained open-vocabulary model: dim light and very small objects cause misses.</li>
   </ul>
 </section>
