@@ -308,6 +308,7 @@
 <section id="conclusion">
   <h2 data-ko="결론">Conclusion</h2>
   <p data-ko="Hierarchical Scene Graph는 집을 결정마다 몇 개의 후보 장소로 줄여, 작은 4B 모델로도 탐색 계획이 가능하게 합니다. GPT-4.1을 Teacher로 증류한 Planner는 결정 1회를 0.65초에 내립니다. 비용 인식 Teacher 라벨로 LoRA-SFT한 Planner는 시뮬레이션에서 Teacher에 가까운 성능(성공률 0.941 대 0.951)을 내고, 실제 로봇에서는 Untrained 모델과 같은 물체를 찾으면서 방문 수 중앙값(2 대 4.5)과 시간(94초 대 223초)을 줄였습니다.">A hierarchical scene graph cuts the home down to a few candidate places per decision, so a small 4B model can plan the search. Distilled with GPT-4.1 as the teacher, the planner decides in 0.65 s. Trained with LoRA-SFT on cost-aware teacher labels, it comes close to the teacher in simulation (success 0.941 vs 0.951), and on the real robot it found the same objects as the untrained model with fewer visits (median 2 vs 4.5) and in less time (94 s vs 223 s).</p>
+  <p data-ko="&lt;strong&gt;어디에 쓸 수 있나요?&lt;/strong&gt; 가정·돌봄 로봇의 “○○ 찾아줘” 기능, 매장이나 창고에서 자리가 바뀐 물건 찾기에 쓸 수 있습니다. Planner는 외부 API 없이 자체 GPU 서버에서 동작하므로 호출 비용이 들지 않고, 집 안 영상이 외부로 나가지 않습니다."><strong>Where it fits.</strong> “Find my …” on home and care robots, and finding items that moved in shops or warehouses. The planner runs on our own GPU server with no outside API, so a search costs no API calls and camera images of the home stay in-house.</p>
 </section>
 
 <section id="limitations">
