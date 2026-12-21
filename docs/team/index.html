@@ -16,9 +16,9 @@
 
 <header class="hero" id="top">
   <div class="hero-inner">
-    <p class="eyebrow">BARAM Robotics Club · 2026</p>
+    <p class="eyebrow" data-ko="자비스 · 2026 로봇연구실 인턴십 성과발표회 · 지도교수 오정현">Team JARVIS · 2026 Robotics Lab Internship · Advisor: Prof. Oh</p>
     <h1>AtHOME</h1>
-    <p class="subtitle" data-ko="물체의 위치를 추정하여 직접 확인하고 찾아내는 가정용 로봇">A home robot that guesses where things are, goes to look, and finds them</p>
+    <p class="subtitle" data-ko="고령자·장애인 등 이동약자를 위한 물체 탐색 가사로봇">An object-search home robot for older adults and people with disabilities</p>
     <ul class="authors">
       <li><strong data-ko="윤동건">Donggeon Yoon</strong><span data-ko="Perception · Mapping · Localization">perception · mapping · localization</span></li>
       <li><strong data-ko="이성민">Seongmin Lee</strong><span data-ko="Scene Graph · Search · LLM Planner">scene graph · search · LLM planner</span></li>
@@ -38,7 +38,7 @@
     <li><a href="#motion" data-ko="Motion">Motion</a></li>
     <li><a href="#results" data-ko="결과">Results</a></li>
     <li><a href="#conclusion" data-ko="결론">Conclusion</a></li>
-    <li><a href="#limitations" data-ko="한계">Limitations</a></li>
+    <li><a href="#limitations" data-ko="한계·향후 계획">Limitations</a></li>
   </ul>
   <div class="lang" role="group" aria-label="Language"><button type="button" data-lang="en">EN</button><button type="button" data-lang="ko">한</button></div>
   </div>
@@ -53,7 +53,7 @@
     <li data-m="motion"><a href="#motion" data-ko="Motion">Motion</a></li>
     <li><a href="#results" data-ko="결과">Results</a></li>
     <li><a href="#conclusion" data-ko="결론">Conclusion</a></li>
-    <li><a href="#limitations" data-ko="한계">Limitations</a></li>
+    <li><a href="#limitations" data-ko="한계·향후 계획">Limitations</a></li>
   </ul>
 </nav>
 
@@ -62,6 +62,7 @@
 <section class="summary">
   <p class="lead" data-ko="로봇에게 &lt;em&gt;“노트북 찾아줘”&lt;/em&gt;라고 요청한다고 가정합니다. 노트북이 지도에 없으면 로봇은 놓여 있을 만한 곳을 추정하여 이동·확인하고, 발견하지 못하면 다시 추정해야 합니다. AtHOME은 집을 &lt;strong&gt;Hierarchical Scene Graph&lt;/strong&gt;(방 → Workspace → 물체)로 만들고, &lt;span class=&quot;nb&quot;&gt;GPT-4.1&lt;/span&gt;를 Teacher로 사용해 증류한 &lt;strong&gt;40억 파라미터 LLM&lt;/strong&gt;이 다음에 확인할 장소를 1초 이내에 선택합니다.">Ask the robot to <em>“find the laptop”</em>. If the laptop is not in its map, it has to guess where one would be, go and look, and guess again.
   AtHOME turns the home into a <strong>hierarchical scene graph</strong> (Room → Workspace → Object), and a <strong>4B-parameter LLM</strong> distilled with <span class="nb">GPT-4.1</span> as the teacher picks the next place to look in under a second.</p>
+  <p data-ko="&lt;strong&gt;왜 필요한가요?&lt;/strong&gt; 고령자·장애인 등 이동약자에게는 “리모컨 좀 가져다줘” 같은 일상 요청도 부담입니다. 집 안 물체는 계속 옮겨져 지도에 기록할 수 없고, 집 전체를 차례로 확인하면 탐색이 지연됩니다. 그래서 로봇은 상식으로 물체가 있을 만한 곳을 추론해야 하며, AtHOME은 LLM으로 탐색 위치를 결정합니다."><strong>Why it matters.</strong> For older adults and people with disabilities, even “bring me the remote” is a burden. Things in a home keep moving, so a map cannot record them, and checking every place in turn makes the search slow. The robot has to reason, as a person would, about where an object is likely to be; AtHOME uses an LLM to choose where to look.</p>
   <figure class="hero-video">
     <video src="assets/clips/overview.mp4" poster="assets/clips/overview.jpg" autoplay muted loop playsinline preload="metadata" controls aria-label="Four searches on the real robot, one in each quarter of the picture" data-ko-label="실제 로봇의 탐색 4건, 화면 네 칸에 하나씩"></video>
     <figcaption data-ko="실제 로봇에서의 탐색 4건(5~8배속). 로봇이 방을 차례로 이동하며 물체가 관측될 때까지 탐색합니다. 케이스 1은 지도에 있는 물체, 나머지는 지도에 없는 물체입니다.">Four searches on the real robot (5–8× speed). The robot visits the rooms in turn until the object is observed. Case 1 is in the map; the others are not.</figcaption>
@@ -167,7 +168,7 @@
       <p class="owner" data-ko="주성민 · 박경수">Seongmin Chu · Kyoungsoo Park</p>
     </div>
   </header>
-  <p class="lead-sm" data-ko="“가서 보기”는 모두 목표 자세 하나로 정해집니다. holonomic 베이스에 맞춰 만든 MPPI 제어기가 그곳까지 가고, 로봇이 실제로 멈춘 것을 측정한 뒤에야 성공으로 보고합니다.">Every “go and look” is a goal pose. An MPPI controller written for the holonomic base drives there and reports success only after the robot has measurably stopped.</p>
+  <p class="lead-sm" data-ko="“가서 보기”는 모두 목표 자세 하나로 정해집니다. MPPI 제어기 기반 주행으로 사람과 장애물을 피해 그곳까지 가고, 로봇이 실제로 멈춘 것을 측정한 뒤에야 성공으로 보고합니다.">Every “go and look” is a goal pose. The robot drives there with an MPPI controller, avoiding people and obstacles, and reports success only after it has measurably stopped.</p>
   <div class="two-col">
     <figure class="figure-card">
       <img src="assets/motion_paths.png" alt="Top view of the test home with every driven path of the final experiment in orange and a dot at each stop" data-ko-alt="최종 실험에서 주행한 모든 경로를 주황색으로, 정지 위치를 점으로 표시한 시험 환경 평면도" width="1008" height="1120" loading="lazy">
@@ -175,16 +176,12 @@
     </figure>
     <div class="cards one">
       <div class="card">
-        <h3 data-ko="이 베이스를 위한 MPPI">MPPI for this base</h3>
-        <p data-ko="초당 10번, 제어기는 2.5초 앞까지의 &lt;strong&gt;속도 명령열 512개&lt;/strong&gt;를 샘플링해 하나의 명령으로 합치며, 계산에는 약 10 ms가 걸립니다. 일부 샘플은 처음부터 Nav2 경로를 따라갑니다(Biased-MPPI).">Ten times a second the controller samples <strong>512 velocity sequences</strong> 2.5 s ahead and blends them into one command, in about 10 ms. Some samples already follow the Nav2 path (Biased-MPPI).</p>
+        <h3 data-ko="사람·장애물 회피">Avoiding people and obstacles</h3>
+        <p data-ko="MPPI 제어기 기반 주행으로 목표 지점까지 이동하면서 주행 중 나타나는 사람과 장애물을 피합니다.">The MPPI-based driving takes the robot to its goal while avoiding people and obstacles that appear on the way.</p>
       </div>
       <div class="card">
         <h3 data-ko="측정으로 확인하는 정지">A stop that is measured</h3>
         <p data-ko="Perception에는 정지한 카메라가 필요합니다. 측정 속도가 0.02 m/s 아래로 유지되어야 목표가 성공으로 처리되고, 실패한 목표는 원인을 함께 알려 주므로 Search 모듈이 재시도하거나 다른 장소를 확인할 수 있습니다.">Perception needs a still camera. A goal succeeds only after the measured speed stays under 0.02 m/s, and a failed goal says why, so the search can retry or look elsewhere.</p>
-      </div>
-      <div class="card">
-        <h3 data-ko="로봇의 실제 크기">The robot's real footprint</h3>
-        <p data-ko="코스트맵은 반경 0.37 m 원 대신 실측 50 × 54 cm 풋프린트를 씁니다. 이에 따라 출입구와 가구 사이의 좁은 틈을 통과할 수 있게 되어, 시뮬레이션 집에서 탐색 성공률이 65.5%에서 92.7%로 향상됩니다.">The costmap uses the measured 50 × 54 cm footprint instead of a 0.37 m circle, which allows the robot to pass through doorways and gaps between furniture: search success in our simulated homes goes from 65.5% to 92.7%.</p>
       </div>
     </div>
   </div>
@@ -308,16 +305,21 @@
 <section id="conclusion">
   <h2 data-ko="결론">Conclusion</h2>
   <p data-ko="Hierarchical Scene Graph는 집을 결정마다 몇 개의 후보 장소로 줄여, 작은 4B 모델로도 탐색 계획이 가능하게 합니다. GPT-4.1을 Teacher로 증류한 Planner는 결정 1회를 0.65초에 내립니다. 비용 인식 Teacher 라벨로 LoRA-SFT한 Planner는 시뮬레이션에서 Teacher에 가까운 성능(성공률 0.941 대 0.951)을 내고, 실제 로봇에서는 Untrained 모델과 같은 물체를 찾으면서 방문 수 중앙값(2 대 4.5)과 시간(94초 대 223초)을 줄였습니다.">A hierarchical scene graph cuts the home down to a few candidate places per decision, so a small 4B model can plan the search. Distilled with GPT-4.1 as the teacher, the planner decides in 0.65 s. Trained with LoRA-SFT on cost-aware teacher labels, it comes close to the teacher in simulation (success 0.941 vs 0.951), and on the real robot it found the same objects as the untrained model with fewer visits (median 2 vs 4.5) and in less time (94 s vs 223 s).</p>
-  <p data-ko="&lt;strong&gt;어디에 쓸 수 있나요?&lt;/strong&gt; 가정·돌봄 로봇의 “○○ 찾아줘” 기능, 매장이나 창고에서 자리가 바뀐 물건 찾기에 쓸 수 있습니다. Planner는 외부 API 없이 자체 GPU 서버에서 동작하므로 호출 비용이 들지 않고, 집 안 영상이 외부로 나가지 않습니다."><strong>Where it fits.</strong> “Find my …” on home and care robots, and finding items that moved in shops or warehouses. The planner runs on our own GPU server with no outside API, so a search costs no API calls and camera images of the home stay in-house.</p>
+  <p data-ko="&lt;strong&gt;어디에 쓸 수 있나요?&lt;/strong&gt; 이동약자 돌봄·가사 로봇의 물체 탐색, 물체 배치가 자주 바뀌는 매장·물류 환경, 경량 모델 기반의 저지연 로봇 의사결정에 활용할 수 있습니다."><strong>Where it fits.</strong> Object search on care and household robots for people with limited mobility, shops and warehouses where things are often moved, and low-latency robot decisions with a lightweight model.</p>
 </section>
 
 <section id="limitations">
-  <h2 data-ko="한계">Limitations</h2>
+  <h2 data-ko="한계와 향후 계획">Limitations and next steps</h2>
   <ul class="facts">
     <li data-ko="실제 집은 하나, 물체는 세 종류입니다. 방문 수가 줄어드는 것을 보이기에는 충분하지만, 성공률 차이를 구분하기에는 부족합니다.">One real home and three kinds of objects: enough to show fewer visits, not to separate success rates.</li>
     <li data-ko="지도는 탐색 전에 만들어 두며, 가구는 고정되어 있다고 가정합니다.">The map is built before the search; furniture is assumed fixed.</li>
-    <li data-ko="시뮬레이션은 렌더링 없는 Symbolic Observation으로 평가했습니다. 후속 연구에서 다양한 환경과 표준 ObjectNav에서 기존 정책과 비교할 예정입니다.">The simulation uses symbolic observation without rendering. Next: more homes, and standard ObjectNav against existing policies.</li>
+    <li data-ko="시뮬레이션은 렌더링 없는 Symbolic Observation으로 평가했습니다.">The simulation uses symbolic observation without rendering.</li>
     <li data-ko="검출은 추가 학습 없이 쓰는 open-vocabulary 모델이라, 어두운 조명이나 아주 작은 물체는 놓칠 수 있습니다.">Detection is an untrained open-vocabulary model: dim light and very small objects cause misses.</li>
+  </ul>
+  <h3 data-ko="향후 계획">Next steps</h3>
+  <ul class="facts">
+    <li data-ko="물체 이동을 반영하는 장면 그래프 실시간 갱신">Update the scene graph in real time as objects move.</li>
+    <li data-ko="탐색 후 파지·운반까지 잇는 가사 작업으로 확장">Extend search into household tasks: grasping and carrying the object once it is found.</li>
   </ul>
 </section>
 
