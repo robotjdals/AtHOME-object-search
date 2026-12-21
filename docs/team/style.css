@@ -264,3 +264,17 @@ footer::before { content: ""; display: block; border-top: 1px solid var(--line);
 /* scroll reveal (reveal.js); the .js class is only set when motion is welcome */
 html.js .reveal { opacity: 0; transform: translateY(24px); transition: opacity .5s ease, transform .5s ease; }
 html.js .reveal.in { opacity: 1; transform: none; transition: opacity .7s ease, transform .7s cubic-bezier(.2,.7,.2,1); transition-delay: var(--d, 0s); }
+
+/* Why it matters: three-step flow */
+.flow-title { margin: 0.4rem 0 0.8rem; font-size: 1.15rem; }
+.flow { list-style: none; padding: 0; margin: 0 0 2rem; display: grid; grid-template-columns: repeat(3, 1fr); gap: 2rem; counter-reset: none; }
+.flow li { position: relative; background: var(--panel); border-radius: 12px; padding: 1rem 1.15rem 1.05rem; display: flex; flex-direction: column; gap: 0.3rem; }
+.flow li:last-child { box-shadow: inset 0 0 0 2px var(--accent); }
+.flow li + li::before { content: "→"; position: absolute; left: -1.55rem; top: 50%; transform: translateY(-50%); color: var(--accent); font-weight: 700; font-size: 1.2rem; }
+.flow-tag { font-size: 0.78rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent); }
+.flow strong { font-size: 1.12rem; line-height: 1.35; }
+.flow-sub { color: var(--muted); font-size: 0.95rem; line-height: 1.45; }
+@media (max-width: 720px) {
+  .flow { grid-template-columns: 1fr; gap: 1.6rem; }
+  .flow li + li::before { content: "↓"; left: 50%; top: -1.35rem; transform: translateX(-50%); }
+}

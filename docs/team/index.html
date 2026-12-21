@@ -62,7 +62,12 @@
 <section class="summary">
   <p class="lead" data-ko="로봇에게 &lt;em&gt;“노트북 찾아줘”&lt;/em&gt;라고 요청한다고 가정합니다. 노트북이 지도에 없으면 로봇은 놓여 있을 만한 곳을 추정하여 이동·확인하고, 발견하지 못하면 다시 추정해야 합니다. AtHOME은 집을 &lt;strong&gt;Hierarchical Scene Graph&lt;/strong&gt;(방 → Workspace → 물체)로 만들고, &lt;span class=&quot;nb&quot;&gt;GPT-4.1&lt;/span&gt;를 Teacher로 사용해 증류한 &lt;strong&gt;40억 파라미터 LLM&lt;/strong&gt;이 다음에 확인할 장소를 1초 이내에 선택합니다.">Ask the robot to <em>“find the laptop”</em>. If the laptop is not in its map, it has to guess where one would be, go and look, and guess again.
   AtHOME turns the home into a <strong>hierarchical scene graph</strong> (Room → Workspace → Object), and a <strong>4B-parameter LLM</strong> distilled with <span class="nb">GPT-4.1</span> as the teacher picks the next place to look in under a second.</p>
-  <p data-ko="&lt;strong&gt;왜 필요한가요?&lt;/strong&gt; 고령자·장애인 등 이동약자에게는 “리모컨 좀 가져다줘” 같은 일상 요청도 부담입니다. 집 안 물체는 계속 옮겨져 지도에 기록할 수 없고, 집 전체를 차례로 확인하면 탐색이 지연됩니다. 그래서 로봇은 상식으로 물체가 있을 만한 곳을 추론해야 하며, AtHOME은 LLM으로 탐색 위치를 결정합니다."><strong>Why it matters.</strong> For older adults and people with disabilities, even “bring me the remote” is a burden. Things in a home keep moving, so a map cannot record them, and checking every place in turn makes the search slow. The robot has to reason, as a person would, about where an object is likely to be; AtHOME uses an LLM to choose where to look.</p>
+  <h3 class="flow-title" data-ko="왜 필요한가요?">Why it matters</h3>
+  <ol class="flow">
+    <li><span class="flow-tag" data-ko="상황">Situation</span><strong data-ko="“리모컨 좀 가져다줘”">“Bring me the remote”</strong><span class="flow-sub" data-ko="고령자·장애인 등 이동약자의 일상 요청">An everyday request from someone with limited mobility</span></li>
+    <li><span class="flow-tag" data-ko="문제">Problem</span><strong data-ko="물체 위치가 계속 바뀜">Things keep moving</strong><span class="flow-sub" data-ko="지도에 기록할 수 없고, 집 전체를 차례로 확인하면 탐색이 지연됨">A map cannot record them, and checking every place in turn is slow</span></li>
+    <li><span class="flow-tag" data-ko="접근">Approach</span><strong data-ko="상식 기반 위치 추론">Reason about where it is</strong><span class="flow-sub" data-ko="LLM이 물체가 있을 만한 탐색 위치를 결정">An LLM picks the places where the object is likely to be</span></li>
+  </ol>
   <figure class="hero-video">
     <video src="assets/clips/overview.mp4" poster="assets/clips/overview.jpg" autoplay muted loop playsinline preload="metadata" controls aria-label="Four searches on the real robot, one in each quarter of the picture" data-ko-label="실제 로봇의 탐색 4건, 화면 네 칸에 하나씩"></video>
     <figcaption data-ko="실제 로봇에서의 탐색 4건(5~8배속). 로봇이 방을 차례로 이동하며 물체가 관측될 때까지 탐색합니다. 케이스 1은 지도에 있는 물체, 나머지는 지도에 없는 물체입니다.">Four searches on the real robot (5–8× speed). The robot visits the rooms in turn until the object is observed. Case 1 is in the map; the others are not.</figcaption>
@@ -304,8 +309,17 @@
 
 <section id="conclusion">
   <h2 data-ko="결론">Conclusion</h2>
-  <p data-ko="Hierarchical Scene Graph는 집을 결정마다 몇 개의 후보 장소로 줄여, 작은 4B 모델로도 탐색 계획이 가능하게 합니다. GPT-4.1을 Teacher로 증류한 Planner는 결정 1회를 0.65초에 내립니다. 비용 인식 Teacher 라벨로 LoRA-SFT한 Planner는 시뮬레이션에서 Teacher에 가까운 성능(성공률 0.941 대 0.951)을 내고, 실제 로봇에서는 Untrained 모델과 같은 물체를 찾으면서 방문 수 중앙값(2 대 4.5)과 시간(94초 대 223초)을 줄였습니다.">A hierarchical scene graph cuts the home down to a few candidate places per decision, so a small 4B model can plan the search. Distilled with GPT-4.1 as the teacher, the planner decides in 0.65 s. Trained with LoRA-SFT on cost-aware teacher labels, it comes close to the teacher in simulation (success 0.941 vs 0.951), and on the real robot it found the same objects as the untrained model with fewer visits (median 2 vs 4.5) and in less time (94 s vs 223 s).</p>
-  <p data-ko="&lt;strong&gt;어디에 쓸 수 있나요?&lt;/strong&gt; 이동약자 돌봄·가사 로봇의 물체 탐색, 물체 배치가 자주 바뀌는 매장·물류 환경, 경량 모델 기반의 저지연 로봇 의사결정에 활용할 수 있습니다."><strong>Where it fits.</strong> Object search on care and household robots for people with limited mobility, shops and warehouses where things are often moved, and low-latency robot decisions with a lightweight model.</p>
+  <ul class="facts">
+    <li data-ko="인지–판단–주행 통합 탐색 시스템을 실제 로봇에서 검증: 방문 수 중앙값 4.5 → 2, 탐색 시간 223초 → 94초">An integrated perception–planning–motion search system, verified on a real robot: median visits 4.5 → 2, search time 223 s → 94 s</li>
+    <li data-ko="Room–Workspace–Object 계층화로 입력 축소·추론 부담 경감: 프롬프트 토큰 약 54% 감소">The Room–Workspace–Object hierarchy shrinks the input and the reasoning load: about 54% fewer prompt tokens</li>
+    <li data-ko="비용 반영 학습으로 소형 모델이 GPT-4.1 수준 탐색 효율 확보: 성공률 0.941 대 0.951, 결정 1회 0.65초">Cost-aware training lets a small model search as efficiently as GPT-4.1: success 0.941 vs 0.951, 0.65 s per decision</li>
+  </ul>
+  <h3 data-ko="어디에 쓸 수 있나요?">Where it fits</h3>
+  <ul class="facts">
+    <li data-ko="이동약자 돌봄·가사 로봇의 물체 탐색">Object search on care and household robots for people with limited mobility</li>
+    <li data-ko="물체 배치가 자주 바뀌는 매장·물류 환경">Shops and warehouses where things are often moved</li>
+    <li data-ko="경량 모델 기반의 저지연 로봇 의사결정">Low-latency robot decisions with a lightweight model</li>
+  </ul>
 </section>
 
 <section id="limitations">
